@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpeedZone - Sistema de Funcionários</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+background:#eceff1;
+}
+
+header{
+background:#0d47a1;
+color:white;
+padding:25px;
+text-align:center;
+font-size:30px;
+font-weight:bold;
+box-shadow:0 3px 10px rgba(0,0,0,.2);
+}
+
+.container{
+width:90%;
+max-width:1100px;
+margin:30px auto;
+display:grid;
+grid-template-columns:350px 1fr;
+gap:20px;
+}
+
+.card{
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0 0 10px rgba(0,0,0,.15);
+}
+
+.card h2{
+margin-bottom:15px;
+color:#0d47a1;
+}
+
+label{
+display:block;
+margin-top:12px;
+font-weight:bold;
+}
+
+input{
+width:100%;
+padding:10px;
+margin-top:5px;
+border:1px solid #ccc;
+border-radius:5px;
+}
+
+button{
+margin-top:20px;
+width:100%;
+padding:12px;
+background:#1565c0;
+color:white;
+border:none;
+border-radius:5px;
+font-size:16px;
+cursor:pointer;
+}
+
+button:hover{
+background:#0d47a1;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:15px;
+}
+
+th{
+background:#1565c0;
+color:white;
+padding:12px;
+}
+
+td{
+padding:10px;
+border-bottom:1px solid #ddd;
+text-align:center;
+}
+
+.excluir{
+background:#d32f2f;
+padding:7px 12px;
+border:none;
+color:white;
+border-radius:5px;
+cursor:pointer;
+}
+
+.excluir:hover{
+background:#b71c1c;
+}
+
+@media(max-width:900px){
+
+.container{
+grid-template-columns:1fr;
+}
+
+}
+
+</style>
+
+</head>
+<body>
+
+<header>
+
+SpeedZone
+
+</header>
+
+<div class="container">
+
+<div class="card">
+
+<h2>Cadastrar Funcionário</h2>
+
+<label>Nome</label>
+<input type="text" id="nome">
+
+<label>Data de Nascimento</label>
+<input type="date" id="nascimento">
+
+<label>CPF</label>
+<input type="text" id="cpf">
+
+<label>Função</label>
+<input type="text" id="funcao">
+
+<button onclick="salvar()">Cadastrar</button>
+
+</div>
+
+<div class="card">
+
+<h2>Funcionários Cadastrados</h2>
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>Nome</th>
+<th>Nascimento</th>
+<th>CPF</th>
+<th>Função</th>
+<th>Ações</th>
+
+</tr>
+
+</thead>
+
+<tbody id="lista">
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<script>
+
+let funcionarios = JSON.parse(localStorage.getItem("funcionarios")) || [];
+
+function atualizarTabela(){
+
+const lista = document.getElementById("lista");
+
+lista.innerHTML="";
+
+funcionarios.forEach((funcionario,index)=>{
+
+lista.innerHTML += `
+<tr>
+
+<td>${funcionario.nome}</td>
+<td>${funcionario.nascimento}</td>
+<td>${funcionario.cpf}</td>
+<td>${funcionario.funcao}</td>
+
+<td>
+
+<button class="excluir" onclick="excluir(${index})">
+Excluir
+</button>
+
+</td>
+
+</tr>
+`;
+
+});
+
+localStorage.setItem("funcionarios",JSON.stringify(funcionarios));
+
+}
+
+function salvar(){
+
+const nome=document.getElementById("nome").value;
+
+const nascimento=document.getElementById("nascimento").value;
+
+const cpf=document.getElementById("cpf").value;
+
+const funcao=document.getElementById("funcao").value;
+
+if(nome=="" || nascimento=="" || cpf=="" || funcao==""){
+
+alert("Preencha todos os campos.");
+
+return;
+
+}
+
+funcionarios.push({
+
+nome,
+nascimento,
+cpf,
+funcao
+
+});
+
+document.getElementById("nome").value="";
+document.getElementById("nascimento").value="";
+document.getElementById("cpf").value="";
+document.getElementById("funcao").value="";
+
+atualizarTabela();
+
+}
+
+function excluir(indice){
+
+if(confirm("Deseja excluir este funcionário?")){
+
+funcionarios.splice(indice,1);
+
+atualizarTabela();
+
+}
+
+}
+
+atualizarTabela();
